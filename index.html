@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>희철티철 QR 제작 사이트</title>
-<meta name="claude:search" content="링크를 넣으면 QR코드를 바로 만들어 주는 한국어 웹앱. 색상, 크기, 오류 복원 수준을 고르고 PNG나 SVG로 저장하거나 이미지로 복사한다. 파란 배경에 흰 스티커 모양의 큰 QR이 보인다. QR code generator, QR 생성기.">
+<meta name="claude:search" content="링크를 넣으면 QR코드를 바로 만들어 주는 한국어 웹앱. 색상, 크기, 오류 복원 수준을 고르고 PNG나 SVG로 저장하거나 이미지로 복사한다. is.gd로 링크를 짧게 줄일 수 있다. 파란 배경에 흰 스티커 모양의 큰 QR이 보인다. QR code generator, QR 생성기.">
 <meta name="description" content="링크를 넣으면 QR코드를 바로 만들어 드립니다.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7'%3E%3Cpath fill='%232340ff' d='M0 0h7v7H0z'/%3E%3Cpath fill='%23fff' d='M1 1h5v5H1z'/%3E%3Cpath fill='%232340ff' d='M2 2h3v3H2z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -23,6 +23,12 @@
         <button id="clear" type="button" hidden>지우기</button>
       </div>
       <p id="msg" role="status"></p>
+      <div class="short">
+        <button id="shorten" type="button" disabled>링크 짧게 줄이기</button>
+        <button id="restore" type="button" hidden>원래 링크로 되돌리기</button>
+        <a id="manual" target="_blank" rel="noopener noreferrer" hidden>is.gd에서 직접 줄이기</a>
+        <p id="shortmsg" role="status"></p>
+      </div>
 
       <fieldset>
         <legend>색상</legend>

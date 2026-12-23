@@ -5,6 +5,10 @@
   const KEY = 'qr-link';
   let current = null; // { code, url, color }
   let downloads = null;
+  const SHORT = 'https://is.gd/';
+  const SHORT_NOTE = '버튼을 누르면 링크가 단축 서비스 is.gd로 전송됩니다. 만든 짧은 링크는 나중에 지울 수 없어요.';
+  let original = null; // 줄이기 전 링크
+  let shortening = false;
 
   qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 
@@ -101,7 +105,48 @@
     $('done').textContent = '';
     for (const id of ['png', 'svg', 'copy']) $(id).disabled = !code;
     document.querySelector('.custom').classList.toggle('on', !document.querySelector('[name=color]:checked'));
+    $('shorten').disabled = shortening || !url || url.startsWith(SHORT);
     try { sessionStorage.setItem(KEY, $('link').value); } catch {}
+  }
+
+  // 새 링크를 입력하면 이전 단축 결과를 지운다.
+  function resetShort(note = SHORT_NOTE) {
+    original = null;
+    $('restore').hidden = $('manual').hidden = true;
+    $('shortmsg').textContent = note;
+  }
+
+  async function requestShort(url) {
+    const res = await fetch(`${SHORT}create.php?format=json&url=${encodeURIComponent(url)}`, {
+      signal: AbortSignal.timeout(10000), referrerPolicy: 'no-referrer', credentials: 'omit',
+    });
+    const data = await res.json();
+    if (typeof data.shorturl !== 'string' || !data.shorturl.startsWith(SHORT)) throw new Error('단축 실패');
+    return data.shorturl;
+  }
+
+  async function shorten() {
+    const before = $('link').value;
+    const url = toUrl(before.trim());
+    if (!url || shortening) return;
+    resetShort('줄이는 중이에요…');
+    shortening = true;
+    $('shorten').disabled = true;
+    let short = null;
+    try { short = await requestShort(url); } catch {}
+    shortening = false;
+    if ($('link').value !== before) { render(); return; } // 그사이 링크가 바뀌면 결과를 버린다.
+    if (short) {
+      $('link').value = short;
+      original = before;
+      $('restore').hidden = false;
+      $('shortmsg').textContent = '링크를 줄였어요. QR도 짧은 링크로 바뀌었습니다.';
+    } else {
+      $('manual').href = `${SHORT}create.php?url=${encodeURIComponent(url)}`;
+      $('manual').hidden = false;
+      $('shortmsg').textContent = '여기서는 줄이지 못했어요. is.gd에서 줄인 링크를 복사해 위 칸에 붙여 넣어 주세요.';
+    }
+    render();
   }
 
   async function save(blob, filename) {
@@ -145,7 +190,13 @@
     '이미지를 복사했어요. 문서에 붙여 넣어 보세요.', '이 브라우저에서는 복사할 수 없어요. PNG 저장을 써 주세요.');
 
   $('form').addEventListener('submit', e => { e.preventDefault(); $('link').blur(); });
-  $('link').addEventListener('input', render);
+  $('link').addEventListener('input', () => { resetShort(); render(); });
+  $('shorten').addEventListener('click', shorten);
+  $('restore').addEventListener('click', () => {
+    $('link').value = original;
+    resetShort();
+    render();
+  });
   $('level').addEventListener('change', render);
   $('colors').addEventListener('change', render);
   const pickCustom = () => {
@@ -154,9 +205,10 @@
   };
   $('custom').addEventListener('input', pickCustom);
   $('custom').addEventListener('click', pickCustom);
-  $('clear').addEventListener('click', () => { $('link').value = ''; render(); $('link').focus(); });
+  $('clear').addEventListener('click', () => { $('link').value = ''; resetShort(); render(); $('link').focus(); });
 
   try { $('link').value = sessionStorage.getItem(KEY) ?? ''; } catch {}
+  resetShort();
   render();
   window.claude?.use?.('downloads').then(d => { downloads = d; }, () => {});
 }
