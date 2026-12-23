@@ -14,3 +14,8 @@
 - `style.css`: 디자인
 - `app.js`: 동작
 - `vendor/qrcode.js`: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (MIT)
+
+## 사이트 주소
+
+GitHub Pages를 켜면 https://myheecheol.github.io/Ready-3/ 에서 열립니다.
+저장소의 Settings → Pages에서 Source는 "Deploy from a branch", 폴더는 `/ (root)`로 둡니다. 이후 그 브랜치에 올린 변경은 자동으로 반영됩니다.
